@@ -1,0 +1,26 @@
+export function buildPropertyData(body: any, code: string, title: string) {
+  return {
+    code,
+    title,
+    description: body.description || null,
+    type: body.type || "CASA",
+    purpose: body.purpose || "SALE",
+    status: body.status || "AVAILABLE",
+    price: Number(body.price) || 0,
+    condoFee: body.condoFee ? Number(body.condoFee) : null,
+    iptu: body.iptu ? Number(body.iptu) : null,
+    bedrooms: Number(body.bedrooms) || 0,
+    bathrooms: Number(body.bathrooms) || 0,
+    suites: Number(body.suites) || 0,
+    garage: Number(body.garage) || 0,
+    area: Number(body.area) || 0,
+    cep: body.cep || null,
+    address: body.address || null,
+    number: body.number || null,
+    neighborhood: body.neighborhood || null,
+    city: body.city || null,
+    state: body.state || null,
+    featured: Boolean(body.featured),
+    ownerId: body.ownerId || null,
+  };
+}

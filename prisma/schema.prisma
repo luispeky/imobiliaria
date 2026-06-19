@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("admin")
+  createdAt    DateTime @default(now())
+
+  visits Visit[]
+}
+
+model Owner {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  document  String? // CPF / CNPJ
+  notes     String?
+  createdAt DateTime @default(now())
+
+  properties Property[]
+}
+
+model Property {
+  id          String   @id @default(cuid())
+  code        String   @unique // código de referência (ex.: IM-001)
+  title       String
+  description String?
+  type        String // CASA | APARTAMENTO | TERRENO | COMERCIAL | RURAL
+  purpose     String // SALE | RENT
+  status      String   @default("AVAILABLE") // AVAILABLE | RESERVED | SOLD | RENTED
+  price       Float    @default(0)
+  condoFee    Float? // condomínio mensal
+  iptu        Float? // IPTU anual
+  bedrooms    Int      @default(0)
+  bathrooms   Int      @default(0)
+  suites      Int      @default(0)
+  garage      Int      @default(0)
+  area        Float    @default(0) // área (m²)
+  cep         String?
+  address     String?
+  number      String?
+  neighborhood String?
+  city        String?
+  state       String?
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  ownerId String?
+  owner   Owner?  @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+
+  visits Visit[]
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  interest  String   @default("BUY") // BUY | RENT | BOTH
+  budget    Float? // orçamento aproximado
+  status    String   @default("ACTIVE") // ACTIVE | NEGOTIATING | CLOSED | LOST
+  notes     String?
+  createdAt DateTime @default(now())
+
+  visits Visit[]
+}
+
+model Visit {
+  id          String   @id @default(cuid())
+  scheduledAt DateTime
+  status      String   @default("SCHEDULED") // SCHEDULED | DONE | CANCELED
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
